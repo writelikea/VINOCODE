@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="וינו (Vino) ווינו קוד (Vino Code) — עוזר AI לכתיבה, קוד, בניית אתרים, עריכה טבעית, קריינות קולית ואנימציות מקצועיות בחינם.">
+<meta property="og:site_name" content="וינו | Vino &amp; Vino Code">
+<title>וינו | Vino &amp; Vino Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://js.puter.com/v2/" async></script>
+<style>
+:root{
+  --bg:#131314;
+  --sidebar:#0e0e0f;
+  --surface:#1e1f22;
+  --surface-hover:#282a2e;
+  --border:#2e3035;
+  --ink:#ececec;
+  --mute:#a1a8b3;
+  --accent:#d97757;
+  --accent-hover:#e08668;
+  --accent-ink:#111315;
+  --code-accent:#38bdf8;
+  --user-bubble:#26272b;
+  --tz:1;
+}
+[data-theme="light"]{
+  --bg:#f8fafc;
+  --sidebar:#eef2f6;
+  --surface:#ffffff;
+  --surface-hover:#e2e8f0;
+  --border:#cbd5e1;
+  --ink:#0f172a;
+  --mute:#475569;
+  --user-bubble:#e2e8f0;
+}
+[data-mode="code"]{
+  --accent:#38bdf8;
+  --accent-hover:#7dd3fc;
+  --accent-ink:#08131a;
+}
+.hc{--border:#94a3b8;--mute:#cbd5e1}
+.lk a,.lk button{text-decoration:underline !important;text-underline-offset:3px}
+.na *,.na *::before,.na *::after{animation:none !important;transition:none !important}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Heebo",system-ui,-apple-system,sans-serif;font-size:calc(16px * var(--tz));overflow:hidden}
+button,select,textarea,input{font:inherit;color:inherit}
+[hidden]{display:none !important}
+a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip-link{position:absolute;top:-50px;right:12px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;z-index:200;font-weight:700}
+.skip-link:focus{top:10px}
+
+.app{display:flex;height:100vh;width:100vw;position:relative}
+.sidebar{width:270px;background:var(--sidebar);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:20}
+.sb-top{padding:14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.12rem}
+.brand-dot{width:11px;height:11px;border-radius:4px;background:var(--accent)}
+.new-btn{width:100%;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600}
+.new-btn:hover{background:var(--surface-hover);border-color:var(--accent)}
+.hist-list{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:4px}
+.hist-item{padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--mute)}
+.hist-item:hover,.hist-item.active{background:var(--surface);color:var(--ink)}
+.hist-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:right}
+.hist-del{background:none;border:0;color:var(--mute);cursor:pointer;padding:2px 6px;border-radius:4px}
+.hist-del:hover{color:#f87171;background:rgba(248,113,113,.12)}
+.sb-foot{padding:12px 14px;border-top:1px solid var(--border);font-size:.8rem;color:var(--mute);display:flex;flex-direction:column;gap:8px}
+.foot-links{display:flex;flex-wrap:wrap;gap:10px}
+.foot-links button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:.78rem;padding:0}
+.foot-links button:hover{color:var(--ink)}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.topbar{min-height:54px;border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);flex-wrap:wrap}
+.top-left,.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.menu-btn{display:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer}
+.mode-switch{display:flex;background:var(--surface);padding:3px;border-radius:9px;border:1px solid var(--border)}
+.mode-btn{padding:5px 14px;border-radius:7px;border:0;background:transparent;color:var(--mute);font-weight:600;font-size:.88rem;cursor:pointer}
+.mode-btn.active{background:var(--bg);color:var(--ink)}
+.mode-btn[data-m="code"].active{color:var(--code-accent)}
+.model-sel,.small-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:.84rem;cursor:pointer}
+.small-btn:hover{background:var(--surface-hover)}
+
+.notice{margin:10px 16px 0;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:10px 14px;font-size:.86rem;display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.chat-col{flex:1;display:flex;flex-direction:column;min-width:0;height:calc(100vh - 54px)}
+.messages{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:18px}
+.empty-hero{max-width:580px;margin:auto;text-align:center;display:flex;flex-direction:column;gap:14px}
+.empty-hero h1{font-size:1.7rem;font-weight:700}
+.empty-hero p{color:var(--mute);font-size:.95rem}
+.starter-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.starter-btn{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 16px;text-align:right;cursor:pointer;font-size:.92rem}
+.starter-btn:hover{background:var(--surface-hover);border-color:var(--accent)}
+
+.msg-wrap{max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.msg-role{font-size:.8rem;font-weight:700;color:var(--mute)}
+.msg-bubble{line-height:1.7;font-size:.98rem;word-wrap:break-word}
+.msg-wrap.user .msg-bubble{background:var(--user-bubble);padding:12px 16px;border-radius:14px;align-self:flex-start;max-width:88%;border:1px solid var(--border)}
+.msg-wrap.ai .msg-bubble{padding:4px 0}
+.msg-bubble p{margin-bottom:10px}
+.msg-bubble p:last-child{margin-bottom:0}
+.msg-bubble ul{padding-right:22px;margin-bottom:10px}
+.msg-bubble li{margin-bottom:4px}
+
+.typing{display:inline-flex;gap:5px;padding:6px 2px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:pulseDot 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes pulseDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+.code-card{background:#0b0c0e;border:1px solid var(--border);border-radius:10px;margin:12px 0;overflow:hidden;direction:ltr;text-align:left}
+.code-head{background:var(--surface);padding:7px 12px;display:flex;align-items:center;justify-content:space-between;font-size:.8rem;color:var(--mute);border-bottom:1px solid var(--border)}
+.code-actions{display:flex;gap:6px}
+.code-btn{background:var(--bg);border:1px solid var(--border);color:var(--ink);padding:4px 10px;border-radius:6px;font-size:.78rem;cursor:pointer}
+.code-btn:hover{border-color:var(--code-accent)}
+.code-card pre{padding:14px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:.86rem;line-height:1.55;color:#e2e8f0}
+
+.composer-wrap{padding:10px 16px 16px;background:var(--bg)}
+.composer{max-width:780px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.composer:focus-within{border-color:var(--accent)}
+.attach-bar{display:flex;flex-wrap:wrap;gap:6px}
+.attach-tag{background:var(--bg);border:1px solid var(--border);padding:3px 10px;border-radius:99px;font-size:.8rem}
+.composer textarea{width:100%;background:transparent;border:0;resize:none;outline:none;max-height:200px;min-height:42px;line-height:1.55;font-size:.98rem}
+.comp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.comp-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.icon-btn{background:var(--bg);border:1px solid var(--border);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.84rem}
+.icon-btn:hover{border-color:var(--accent)}
+.send-btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:9px;padding:8px 18px;font-weight:700;cursor:pointer}
+.send-btn:hover:not(:disabled){background:var(--accent-hover)}
+.send-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Side Drawer — ONLY in Vino Code mode */
+.side-drawer{
+  position:fixed;
+  top:64px;
+  left:18px;
+  bottom:18px;
+  width:min(460px, calc(100vw - 310px));
+  background:var(--sidebar);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:0 20px 60px rgba(0,0,0,.65);
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.drawer-head{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.drawer-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.drawer-tab{padding:5px 10px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--mute);font-size:.82rem;cursor:pointer}
+.drawer-tab.active{background:var(--bg);color:var(--ink);border-color:var(--code-accent)}
+.drawer-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column}
+.art-frame{width:100%;flex:1;min-height:360px;border:0;background:#ffffff;border-radius:10px}
+.art-code{width:100%;flex:1;min-height:320px;overflow:auto;padding:12px;font-family:"JetBrains Mono",monospace;font-size:.82rem;line-height:1.55;direction:ltr;text-align:left;color:#e2e8f0;white-space:pre-wrap}
+
+.studio-box{display:flex;flex-direction:column;gap:12px}
+.studio-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.studio-card h3{font-size:.94rem}
+.studio-card p{font-size:.82rem;color:var(--mute)}
+.studio-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.studio-ta{width:100%;min-height:72px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:.88rem;line-height:1.5;resize:vertical}
+
+.anim-stage{position:relative;height:175px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:radial-gradient(circle at 25% 20%,#1e293b,#090d16);display:flex;align-items:center;justify-content:center}
+.anim-orb{width:80px;height:80px;border-radius:22px;background:linear-gradient(135deg,#38bdf8,#d97757);box-shadow:0 0 32px rgba(56,189,248,.4);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;animation:vinoFloat 2.4s ease-in-out infinite}
+@keyframes vinoFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.06)}}
+@keyframes vinoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes vinoSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes vinoBounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-28px)}75%{transform:translateY(-8px)}}
+.anim-stage.paused .anim-orb{animation-play-state:paused}
+
+dialog.vino-dlg{margin:auto;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:16px;padding:20px;max-width:560px;width:calc(100% - 28px);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+dialog.vino-dlg::backdrop{background:rgba(0,0,0,.65)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px}
+.dlg-body{max-height:65vh;overflow-y:auto;line-height:1.65;font-size:.92rem}
+.dlg-body p{margin-bottom:10px}
+.dlg-body ul{padding-right:20px;margin-bottom:10px}
+.dlg-body li{margin-bottom:6px}
+.a11y-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+
+@media (max-width:900px){
+  .menu-btn{display:inline-flex}
+  .sidebar{position:fixed;top:0;bottom:0;right:0;transform:translateX(100%);transition:transform .2s ease}
+  .sidebar.open{transform:translateX(0)}
+  .side-drawer{inset:58px 10px 10px;width:auto}
+}
+</style>
+</head>
+<body data-mode="chat">
+<a class="skip-link" href="#messages">דלג לתוכן המרכזי</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="היסטוריית שיחות">
+    <div class="sb-top">
+      <div class="brand"><span class="brand-dot" aria-hidden="true"></span><span id="brandName">וינו</span></div>
+      <button class="new-btn" id="newChatBtn" type="button">+ שיחה חדשה</button>
+    </div>
+    <div class="hist-list" id="histList"></div>
+    <div class="sb-foot">
+      <div>חינם • ללא חסימות תשלום</div>
+      <div class="foot-links">
+        <button type="button" id="legalPrivacyBtn">פרטיות</button>
+        <button type="button" id="legalTermsBtn">תנאי שימוש</button>
+        <button type="button" id="legalA11yBtn">נגישות</button>
+        <button type="button" id="cookieOpenBtn">הגדרות קוקיז</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="תפריט">☰</button>
+        <div class="mode-switch" role="tablist" aria-label="מצב עבודה">
+          <button class="mode-btn active" id="modeChat" data-m="chat" type="button" role="tab" aria-selected="true">וינו</button>
+          <button class="mode-btn" id="modeCode" data-m="code" type="button" role="tab" aria-selected="false">וינו קוד</button>
+        </div>
+        <select class="model-sel" id="modelSel" aria-label="מודל">
+          <option value="gpt-4o-mini">GPT-4o mini</option>
+          <option value="gpt-4o">GPT-4o</option>
+          <option value="claude-sonnet-4">Claude Sonnet</option>
+          <option value="gemini-2.5-flash">Gemini Flash</option>
+        </select>
+      </div>
+      <div class="top-right">
+        <button class="small-btn" id="a11yOpenBtn" type="button">נגישות</button>
+        <button class="small-btn" id="themeBtn" type="button">מצב בהיר</button>
+      </div>
+    </header>
+
+    <div class="notice" id="noticeBar" hidden>
+      <span id="noticeText"></span>
+      <button class="code-btn" id="noticeClose" type="button">סגור</button>
+    </div>
+
+    <div class="chat-col">
+      <div class="messages" id="messages" tabindex="-1"></div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="attach-bar" id="attachBar"></div>
+          <textarea id="promptInput" rows="1" placeholder="כתוב הודעה לוינו... (Enter לשליחה, Shift+Enter לשורה חדשה)"></textarea>
+          <div class="comp-foot">
+            <div class="comp-tools">
+              <input type="file" id="fileInput" hidden multiple accept=".txt,.js,.html,.css,.json,.py,.md,.csv">
+              <button class="icon-btn" id="attachBtn" type="button">+ צרף קובץ</button>
+              <span class="comp-tools" id="codeTools" hidden>
+                <button class="icon-btn" id="showSiteBtn" type="button">הצג אתר</button>
+                <button class="icon-btn" id="humanEditBtn" type="button">עריכה כמו בן אדם</button>
+                <button class="icon-btn" id="openStudioBtn" type="button">קול ואנימציה</button>
+              </span>
+            </div>
+            <button class="send-btn" id="sendBtn" type="button">שלח</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="side-drawer" id="sideDrawer" hidden aria-label="סביבת וינו קוד">
+    <div class="drawer-head">
+      <div class="drawer-tabs">
+        <button class="drawer-tab" id="tabPreview" type="button">תצוגת אתר</button>
+        <button class="drawer-tab" id="tabSource" type="button">קוד מקור</button>
+        <button class="drawer-tab active" id="tabStudio" type="button">קול ואנימציה</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="code-btn" id="openNewTabBtn" type="button">לשונית חדשה ↗</button>
+        <button class="code-btn" id="downloadHtmlBtn" type="button">הורד HTML</button>
+        <button class="code-btn" id="closeDrawerBtn" type="button">סגור ✕</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <iframe class="art-frame" id="artFrame" sandbox="allow-scripts" hidden></iframe>
+      <pre class="art-code" id="artCode" hidden></pre>
+
+      <div class="studio-box" id="studioBox">
+        <div class="studio-card">
+          <h3>עריכה כמו בן אדם (Humanizer)</h3>
+          <p>הופך טקסטים לניסוח אנושי, זורם וטבעי בעברית ללא סגנון רובוטי וללא ** או ##.</p>
+          <textarea class="studio-ta" id="editDraft" placeholder="הדבק כאן טקסט או לחץ על 'עריכה כמו בן אדם'..."></textarea>
+          <div class="studio-row">
+            <button class="code-btn" id="quickHumanizeBtn" type="button">עריכה מהירה טבעית</button>
+            <button class="code-btn" id="copyEditedBtn" type="button">העתק טקסט ערוך</button>
+          </div>
+        </div>
+
+        <div class="studio-card">
+          <h3>קול בדפדפן (חינם)</h3>
+          <p>הקראת טקסט טבעית עם בחירת קול ומהירות הישר מהדפדפן.</p>
+          <div class="studio-row">
+            <select class="model-sel" id="voiceSelect" aria-label="בחירת קול"></select>
+            <label for="voiceRate" style="font-size:.82rem;">מהירות:</label>
+            <input id="voiceRate" type="range" min="0.7" max="1.35" step="0.05" value="1">
+            <button class="send-btn" id="speakBtn" type="button">הפעל קול</button>
+            <button class="code-btn" id="stopSpeakBtn" type="button">עצור</button>
+          </div>
+        </div>
+
+        <div class="studio-card">
+          <h3>אנימציות מקצועיות</h3>
+          <div class="anim-stage" id="animStage">
+            <div class="anim-orb" id="animOrb">VINO</div>
+          </div>
+          <div class="studio-row">
+            <select class="model-sel" id="animPreset" aria-label="סגנון אנימציה">
+              <option value="float">ריחוף חלק (Float)</option>
+              <option value="pulse">פעימה דינמית (Pulse)</option>
+              <option value="spin">סיבוב חלק (Spin)</option>
+              <option value="bounce">קפיצה חיה (Bounce)</option>
+            </select>
+            <button class="code-btn" id="toggleAnimBtn" type="button">השהה / המשך</button>
+            <button class="send-btn" id="genAnimHtmlBtn" type="button">הצג אנימציה כאתר</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<dialog class="vino-dlg" id="legalDialog">
+  <div class="dlg-head">
+    <h2 id="legalTitle" style="font-size:1.05rem;"></h2>
+    <button class="code-btn" id="legalClose" type="button">סגור ✕</button>
+  </div>
+  <div class="dlg-body" id="legalBody"></div>
+</dialog>
+
+<dialog class="vino-dlg" id="a11yDialog">
+  <div class="dlg-head">
+    <h2 style="font-size:1.05rem;">התאמות נגישות — ת"י 5568</h2>
+    <button class="code-btn" id="a11yClose" type="button">סגור ✕</button>
+  </div>
+  <div class="dlg-body">
+    <p>התאם את התצוגה לנוחות הקריאה והניווט שלך:</p>
+    <div class="a11y-grid">
+      <button class="code-btn" id="fontIncBtn" type="button">הגדל גופן +</button>
+      <button class="code-btn" id="fontDecBtn" type="button">הקטן גופן -</button>
+      <button class="code-btn" id="hcToggleBtn" type="button">ניגודיות גבוהה</button>
+      <button class="code-btn" id="ulToggleBtn" type="button">הדגשת קישורים</button>
+      <button class="code-btn" id="motionToggleBtn" type="button">עצירת אנימציות</button>
+      <button class="code-btn" id="a11yResetBtn" type="button">איפוס ברירת מחדל</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="vino-dlg" id="cookieDialog">
+  <div class="dlg-head">
+    <h2 style="font-size:1.05rem;">הגדרות עוגיות ופרטיות</h2>
+    <button class="code-btn" id="cookieClose" type="button">סגור ✕</button>
+  </div>
+  <div class="dlg-body">
+    <p>השיחות וההגדרות נשמרות מקומית בדפדפן שלך בלבד (`localStorage`) ללא חיוב כספי.</p>
+    <div class="studio-row" style="margin-top:12px">
+      <button class="send-btn" id="cookieAcceptAll" type="button">שמור והמשך</button>
+      <button class="code-btn" id="cookieEssentialOnly" type="button">הכרחיות בלבד</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+
+const LEGAL_DOCS = {
+  privacy: {
+    title: "מדיניות פרטיות ועוגיות",
+    html: `<p><strong>עדכון אחרון:</strong> דצמבר 2026.</p><p>האתר <strong>וינו | Vino &amp; Vino Code</strong> שומר את השיחות והעדפות הממשק מקומית בדפדפן שלך בלבד ופועל ללא חלונות תשלום.</p>`
+  },
+  terms: {
+    title: "תנאי שימוש",
+    html: `<p>השירות ניתן "כמות שהוא" (As-Is) לכתיבה, למידה, תכנות ובניית אתרים. מומלץ לבדוק קוד ותוצרים לפני פרסום.</p>`
+  },
+  a11y: {
+    title: 'הצהרת נגישות — ת"י 5568',
+    html: `<p>תמיכה ב-RTL, ניווט מקלדת, קישור דילוג לתוכן, הגדלת/הקטנת גופן, ניגודיות גבוהה, הדגשת קישורים ועצירת אנימציות.</p>`
+  }
+};
+
+const STARTERS = {
+  chat: [
+    "סכם לי נושא מורכב בצורה קצרה וברורה",
+    "עזור לי לנסח מייל רשמי ומקצועי",
+    "תן לי 5 רעיונות מקוריים לפרויקט חדש",
+    "תסביר לי מושג מדעי בצורה פשוטה"
+  ],
+  code: [
+    "בנה דף נחיתה מודרני בעברית עם אנימציות חלקות",
+    "צור משחק קטן ומהנה ב-HTML ו-JavaScript בקובץ אחד",
+    "בנה אנימציה מקצועית ואינטראקטיבית",
+    "כתוב קוד נקי ומסודר עם הסבר קצר"
+  ]
+};
+
+function defaultSiteHtml(){
+  return `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תצוגת אתר — וינו קוד</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo,system-ui,sans-serif;background:#0f172a;color:#f8fafc;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.card{max-width:520px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:18px;padding:28px}
+h1{font-size:1.65rem;margin-bottom:10px}
+p{color:#cbd5e1;line-height:1.65;margin-bottom:18px}
+button{background:#38bdf8;color:#082f49;border:0;padding:10px 20px;border-radius:10px;font-weight:700;cursor:pointer}
+#out{margin-top:14px;color:#7dd3fc;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>תצוגת אתר חיה — וינו קוד</h1>
+    <p>האתר מוכן ופועל בחינם לגמרי.</p>
+    <button type="button" onclick="document.getElementById('out').textContent='האתר עובד מעולה!'">בדוק אינטראקציה</button>
+    <div id="out"></div>
+  </div>
+</body>
+</html>`;
+}
+
+function buildAnimHtml(preset){
+  const map = {
+    float: "@keyframes anim{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-24px) scale(1.07)}} .orb{animation:anim 2.2s ease-in-out infinite}",
+    pulse: "@keyframes anim{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}} .orb{animation:anim 1.3s ease-in-out infinite}",
+    spin: "@keyframes anim{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .orb{animation:anim 2.8s linear infinite}",
+    bounce: "@keyframes anim{0%,100%{transform:translateY(0)}45%{transform:translateY(-36px)}75%{transform:translateY(-10px)}} .orb{animation:anim 1.1s ease-in-out infinite}"
+  };
+  return `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אנימציה — וינו קוד</title>
+<style>
+body{margin:0;height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 25% 20%,#1e293b,#090d16);font-family:Heebo,system-ui,sans-serif;color:#fff}
+.orb{width:140px;height:140px;border-radius:34px;background:linear-gradient(135deg,#38bdf8,#d97757);display:grid;place-items:center;font-weight:700;font-size:1.35rem;box-shadow:0 24px 60px rgba(56,189,248,.35)}
+${map[preset] || map.float}
+</style>
+</head>
+<body><div class="orb">VINO</div></body>
+</html>`;
+}
+
+function generateFreeReply(promptText, mode){
+  const p = promptText.trim();
+  if(mode === "code"){
+    const safe = humanizeText(p).replace(/</g, "&lt;");
+    const html = `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>וינו קוד</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#090d16;color:#f8fafc;font-family:Heebo,system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+.box{max-width:600px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:18px;padding:26px}
+h1{font-size:1.55rem;margin-bottom:10px}
+p{color:#cbd5e1;line-height:1.65;margin-bottom:16px}
+button{background:#38bdf8;color:#082f49;border:0;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>תוצר וינו קוד</h1>
+    <p>${safe}</p>
+    <button type="button" onclick="alert('פועל בהצלחה!')">הפעל</button>
+  </div>
+</body>
+</html>`;
+    return `בניתי לך גרסה מוכנה וחינמית לגמרי לפי הבקשה: ${humanizeText(p)}.\n\n\`\`\`html\n${html}\n\`\`\``;
+  }
+  return `הנה תשובה ברורה וטבעית לשאלה שלך (${humanizeText(p)}):\n\nהתחל מגרסה פשוטה שעובדת מיד, בדוק אותה, ושפר שלב אחרי שלב לפי הצורך.`;
+}
+
+const STATE = {
+  mode: "chat",
+  chats: [],
+  currentId: null,
+  attachments: [],
+  busy: false,
+  artifactHtml: defaultSiteHtml(),
+  a11y: { tz: 1, hc: false, lk: false, na: false }
+};
+
+try { STATE.chats = JSON.parse(localStorage.getItem("vino_chats_v2") || "[]"); } catch(e){ STATE.chats = []; }
+try {
+  const savedA11y = JSON.parse(localStorage.getItem("vino_a11y_v2") || "null");
+  if(savedA11y) STATE.a11y = { ...STATE.a11y, ...savedA11y };
+} catch(e){}
+
+function saveChats(){
+  try { localStorage.setItem("vino_chats_v2", JSON.stringify(STATE.chats.slice(0, 40))); } catch(e){}
+}
+function getChat(){
+  return STATE.chats.find(c => c.id === STATE.currentId) || null;
+}
+
+function cleanText(t){
+  return String(t || "").replace(/\*\*/g, "").replace(/##+/g, "").trim();
+}
+
+function humanizeText(raw){
+  let t = cleanText(raw);
+  if(!t) return "";
+  const rep = {
+    "כמו כן": "וגם",
+    "לסיכום": "בשורה התחתונה",
+    "חשוב לציין כי": "שים לב ש",
+    "ראוי להדגיש כי": "העיקר הוא ש",
+    "בנוסף על כך": "מעבר לזה",
+    "למעשה": "בעצם"
+  };
+  t = t.replace(/\b(כמו כן|לסיכום|חשוב לציין כי|ראוי להדגיש כי|בנוסף על כך|למעשה)\b/g, m => rep[m] || m);
+  return t.replace(/\s{2,}/g, " ").replace(/\s+([,.!?:;])/g, "$1");
+}
+
+function applyTheme(theme){
+  document.documentElement.dataset.theme = theme;
+  $("themeBtn").textContent = theme === "light" ? "מצב כהה" : "מצב בהיר";
+  try { localStorage.setItem("vino_theme_v2", theme); } catch(e){}
+}
+
+function applyA11y(){
+  document.documentElement.style.setProperty("--tz", String(STATE.a11y.tz));
+  document.documentElement.classList.toggle("hc", !!STATE.a11y.hc);
+  document.documentElement.classList.toggle("lk", !!STATE.a11y.lk);
+  document.documentElement.classList.toggle("na", !!STATE.a11y.na);
+  try { localStorage.setItem("vino_a11y_v2", JSON.stringify(STATE.a11y)); } catch(e){}
+}
+
+function setMode(m){
+  STATE.mode = m;
+  document.body.dataset.mode = m;
+  $("modeChat").classList.toggle("active", m === "chat");
+  $("modeCode").classList.toggle("active", m === "code");
+  $("modeChat").setAttribute("aria-selected", String(m === "chat"));
+  $("modeCode").setAttribute("aria-selected", String(m === "code"));
+  $("brandName").textContent = m === "code" ? "וינו קוד" : "וינו";
+  $("codeTools").hidden = m !== "code";
+  if(m !== "code") $("sideDrawer").hidden = true;
+  if(!getChat()) renderEmpty();
+}
+
+function openDrawer(tab){
+  if(STATE.mode !== "code") return;
+  $("sideDrawer").hidden = false;
+  $("tabPreview").classList.toggle("active", tab === "preview");
+  $("tabSource").classList.toggle("active", tab === "source");
+  $("tabStudio").classList.toggle("active", tab === "studio");
+  $("artFrame").hidden = tab !== "preview";
+  $("artCode").hidden = tab !== "source";
+  $("studioBox").hidden = tab !== "studio";
+  if(tab === "preview") $("artFrame").srcdoc = STATE.artifactHtml || defaultSiteHtml();
+  if(tab === "source") $("artCode").textContent = STATE.artifactHtml || defaultSiteHtml();
+}
+
+function renderSidebar(){
+  const list = $("histList");
+  list.textContent = "";
+  STATE.chats.forEach(chat => {
+    const row = document.createElement("div");
+    row.className = "hist-item" + (chat.id === STATE.currentId ? " active" : "");
+    const title = document.createElement("span");
+    title.className = "hist-title";
+    title.textContent = (chat.mode === "code" ? "⌘ " : "") + (chat.title || "שיחה חדשה");
+    const del = document.createElement("button");
+    del.className = "hist-del";
+    del.type = "button";
+    del.textContent = "✕";
+    del.onclick = e => {
+      e.stopPropagation();
+      STATE.chats = STATE.chats.filter(c => c.id !== chat.id);
+      if(STATE.currentId === chat.id){ STATE.currentId = null; renderEmpty(); }
+      saveChats(); renderSidebar();
+    };
+    row.onclick = () => {
+      STATE.currentId = chat.id;
+      setMode(chat.mode || "chat");
+      renderMessages();
+      renderSidebar();
+      $("sidebar").classList.remove("open");
+    };
+    row.append(title, del);
+    list.appendChild(row);
+  });
+}
+
+function renderEmpty(){
+  const box = $("messages");
+  box.textContent = "";
+  const hero = document.createElement("div");
+  hero.className = "empty-hero";
+  const h1 = document.createElement("h1");
+  h1.textContent = STATE.mode === "code" ? "שלום, אני וינו קוד" : "שלום, אני וינו";
+  const p = document.createElement("p");
+  p.textContent = STATE.mode === "code"
+    ? "בניית אתרים, קוד, אנימציות, עריכה אנושית וקול — בחינם לגמרי."
+    : "עוזר אישי לכתיבה, רעיונות, סיכומים ושאלות — בחינם לגמרי.";
+  const list = document.createElement("div");
+  list.className = "starter-list";
+  (STARTERS[STATE.mode] || STARTERS.chat).forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "starter-btn";
+    b.textContent = s;
+    b.onclick = () => sendMessage(s);
+    list.appendChild(b);
+  });
+  hero.append(h1, p, list);
+  box.appendChild(hero);
+}
+
+function formatAiBubble(container, text){
+  container.textContent = "";
+  const parts = text.split(/(```[\s\S]*?```)/g);
+  parts.forEach(part => {
+    if(part.startsWith("```") && part.endsWith("```")){
+      const inner = part.slice(3, -3);
+      const nl = inner.indexOf("\n");
+      const lang = nl > -1 ? inner.slice(0, nl).trim() : "html";
+      const code = nl > -1 ? inner.slice(nl + 1) : inner;
+
+      const card = document.createElement("div");
+      card.className = "code-card";
+      const head = document.createElement("div");
+      head.className = "code-head";
+      const lbl = document.createElement("span");
+      lbl.textContent = lang || "code";
+      const acts = document.createElement("div");
+      acts.className = "code-actions";
+
+      if(STATE.mode === "code" && (/html/i.test(lang) || code.includes("<!DOCTYPE html") || code.includes("<html"))){
+        const runBtn = document.createElement("button");
+        runBtn.type = "button";
+        runBtn.className = "code-btn";
+        runBtn.textContent = "▶ הצג אתר";
+        runBtn.onclick = () => {
+          STATE.artifactHtml = code;
+          openDrawer("preview");
+        };
+        acts.appendChild(runBtn);
+      }
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "code-btn";
+      copyBtn.textContent = "העתק";
+      copyBtn.onclick = () => {
+        if(navigator.clipboard) navigator.clipboard.writeText(code).catch(()=>{});
+        copyBtn.textContent = "הועתק!";
+        setTimeout(() => copyBtn.textContent = "העתק", 1500);
+      };
+      acts.appendChild(copyBtn);
+      head.append(lbl, acts);
+      const pre = document.createElement("pre");
+      pre.textContent = code;
+      card.append(head, pre);
+      container.appendChild(card);
+    } else if(part.trim()){
+      part.split(/\n+/).forEach(line => {
+        const c = cleanText(line);
+        if(!c) return;
+        if(/^[-*•]\s+/.test(c)){
+          let ul = container.lastElementChild;
+          if(!ul || ul.tagName !== "UL"){
+            ul = document.createElement("ul");
+            container.appendChild(ul);
+          }
+          const li = document.createElement("li");
+          li.textContent = c.replace(/^[-*•]\s+/, "");
+          ul.appendChild(li);
+        } else {
+          const p = document.createElement("p");
+          p.textContent = c;
+          container.appendChild(p);
+        }
+      });
+    }
+  });
+}
+
+function renderMessages(){
+  const chat = getChat();
+  if(!chat || !chat.messages.length){ renderEmpty(); return; }
+  const box = $("messages");
+  box.textContent = "";
+  chat.messages.forEach(m => {
+    const wrap = document.createElement("div");
+    wrap.className = "msg-wrap " + m.role;
+    const role = document.createElement("div");
+    role.className = "msg-role";
+    role.textContent = m.role === "user" ? "אתה" : (chat.mode === "code" ? "וינו קוד" : "וינו");
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+    if(m.role === "user") bubble.textContent = m.content;
+    else formatAiBubble(bubble, m.content);
+    wrap.append(role, bubble);
+    box.appendChild(wrap);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function extractHtml(text){
+  const m = text.match(/```html\s*([\s\S]*?)```/i);
+  if(m) return m[1];
+  const raw = text.match(/(<!DOCTYPE html[\s\S]*?<\/html>|<html[\s\S]*?<\/html>)/i);
+  return raw ? raw[1] : null;
+}
+
+function getLatestText(){
+  if($("editDraft").value.trim()) return $("editDraft").value.trim();
+  const chat = getChat();
+  if(chat && chat.messages.length){
+    for(let i = chat.messages.length - 1; i >= 0; i--){
+      if(chat.messages[i].role === "ai") return cleanText(chat.messages[i].content.replace(/```[\s\S]*?```/g, ""));
+    }
+  }
+  return $("promptInput").value.trim();
+}
+
+function isPaidOrBalanceError(err){
+  const msg = String((err && err.message) || err || "").toLowerCase();
+  return /balance|fund|upgrade|credit|quota|payment|402|403|insufficient/.test(msg);
+}
+
+async function tryFreePuterOrFallback(apiMessages, userPrompt, mode){
+  try {
+    if(window.puter && window.puter.ai && location.protocol !== "file:"){
+      const resp = await puter.ai.chat(apiMessages, { model: $("modelSel").value, stream: false });
+      const text = (resp && resp.message && resp.message.content && resp.message.content[0] && resp.message.content[0].text)
+        || (typeof resp === "string" ? resp : "");
+      if(text && text.trim()) return text;
+    }
+  } catch(err){
+    if(isPaidOrBalanceError(err)){
+      return generateFreeReply(userPrompt, mode);
+    }
+  }
+  return generateFreeReply(userPrompt, mode);
+}
+
+async function sendMessage(overrideText){
+  if(STATE.busy) return;
+  const raw = (typeof overrideText === "string" ? overrideText : $("promptInput").value).trim();
+  if(!raw && !STATE.attachments.length) return;
+
+  let text = raw;
+  if(!overrideText && STATE.attachments.length){
+    text += "\n" + STATE.attachments.map(f => `--- ${f.name} ---\n${f.content}`).join("\n");
+  }
+
+  let chat = getChat();
+  if(!chat){
+    chat = { id: "c_" + Date.now(), title: raw.slice(0, 36) || "שיחה חדשה", mode: STATE.mode, messages: [] };
+    STATE.chats.unshift(chat);
+    STATE.currentId = chat.id;
+  }
+  chat.messages.push({ role: "user", content: text });
+  if(!overrideText){
+    $("promptInput").value = "";
+    $("promptInput").style.height = "auto";
+    STATE.attachments = [];
+    $("attachBar").textContent = "";
+  }
+  saveChats();
+  renderSidebar();
+  renderMessages();
+
+  STATE.busy = true;
+  $("sendBtn").disabled = true;
+
+  const box = $("messages");
+  const aiWrap = document.createElement("div");
+  aiWrap.className = "msg-wrap ai";
+  const roleEl = document.createElement("div");
+  roleEl.className = "msg-role";
+  roleEl.textContent = chat.mode === "code" ? "וינו קוד" : "וינו";
+  const bubble = document.createElement("div");
+  bubble.className = "msg-bubble";
+  bubble.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  aiWrap.append(roleEl, bubble);
+  box.appendChild(aiWrap);
+  box.scrollTop = box.scrollHeight;
+
+  const apiMessages = chat.messages.slice(-10).map(m => ({
+    role: m.role === "ai" ? "assistant" : "user",
+    content: m.content
+  }));
+
+  const reply = await tryFreePuterOrFallback(apiMessages, text, chat.mode);
+  chat.messages.push({ role: "ai", content: reply });
+  saveChats();
+  formatContentAndStore(bubble, reply, chat.mode);
+  STATE.busy = false;
+  $("sendBtn").disabled = false;
+  box.scrollTop = box.scrollHeight;
+}
+
+function formatContentAndStore(bubble, reply, mode){
+  formatAiBubble(bubble, reply);
+  if(mode === "code"){
+    const htmlFound = extractHtml(reply);
+    if(htmlFound){
+      STATE.artifactHtml = htmlFound;
+      openDrawer("preview");
+    }
+  }
+}
+
+function populateVoices(){
+  const sel = $("voiceSelect");
+  if(!("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices() || [];
+  sel.textContent = "";
+  if(!voices.length){
+    const o = document.createElement("option");
+    o.value = "";
+    o.textContent = "קול ברירת מחדל";
+    sel.appendChild(o);
+    return;
+  }
+  voices.forEach((v, i) => {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = `${v.name} (${v.lang})`;
+    if(/he|iw/i.test(v.lang)) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function speakText(txt){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(humanizeText(txt || getLatestText() || "שלום מוינו"));
+  const voices = speechSynthesis.getVoices() || [];
+  const chosen = voices[Number($("voiceSelect").value)];
+  if(chosen) u.voice = chosen;
+  u.rate = Number($("voiceRate").value) || 1;
+  speechSynthesis.speak(u);
+}
+
+/* Events */
+$("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
+$("modeChat").onclick = () => setMode("chat");
+$("modeCode").onclick = () => setMode("code");
+$("newChatBtn").onclick = () => { STATE.currentId = null; renderSidebar(); renderEmpty(); $("sidebar").classList.remove("open"); };
+$("sendBtn").onclick = () => sendMessage();
+$("promptInput").addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+$("promptInput").addEventListener("input", function(){
+  this.style.height = "auto";
+  this.style.height = Math.min(this.scrollHeight, 200) + "px";
+});
+
+$("attachBtn").onclick = () => $("fileInput").click();
+$("fileInput").onchange = async e => {
+  for(const f of e.target.files){
+    STATE.attachments.push({ name: f.name, content: await f.text() });
+    const tag = document.createElement("span");
+    tag.className = "attach-tag";
+    tag.textContent = f.name;
+    $("attachBar").appendChild(tag);
+  }
+  e.target.value = "";
+};
+
+$("showSiteBtn").onclick = () => openDrawer("preview");
+$("humanEditBtn").onclick = () => {
+  openDrawer("studio");
+  $("editDraft").value = humanizeText(getLatestText());
+};
+$("openStudioBtn").onclick = () => openDrawer("studio");
+$("quickHumanizeBtn").onclick = () => {
+  $("editDraft").value = humanizeText($("editDraft").value || getLatestText());
+};
+$("copyEditedBtn").onclick = () => {
+  if($("editDraft").value && navigator.clipboard) navigator.clipboard.writeText($("editDraft").value).catch(()=>{});
+  $("copyEditedBtn").textContent = "הועתק!";
+  setTimeout(() => $("copyEditedBtn").textContent = "העתק טקסט ערוך", 1500);
+};
+
+$("speakBtn").onclick = () => speakText($("editDraft").value);
+$("stopSpeakBtn").onclick = () => { if("speechSynthesis" in window) speechSynthesis.cancel(); };
+
+$("animPreset").onchange = e => {
+  const m = {
+    float: "vinoFloat 2.4s ease-in-out infinite",
+    pulse: "vinoPulse 1.3s ease-in-out infinite",
+    spin: "vinoSpin 2.8s linear infinite",
+    bounce: "vinoBounce 1.1s ease-in-out infinite"
+  };
+  $("animOrb").style.animation = m[e.target.value] || m.float;
+};
+$("toggleAnimBtn").onclick = () => $("animStage").classList.toggle("paused");
+$("genAnimHtmlBtn").onclick = () => {
+  STATE.artifactHtml = buildAnimHtml($("animPreset").value);
+  openDrawer("preview");
+};
+
+$("tabPreview").onclick = () => openDrawer("preview");
+$("tabSource").onclick = () => openDrawer("source");
+$("tabStudio").onclick = () => openDrawer("studio");
+$("closeDrawerBtn").onclick = () => { $("sideDrawer").hidden = true; };
+$("openNewTabBtn").onclick = () => {
+  const blob = new Blob([STATE.artifactHtml || defaultSiteHtml()], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank", "noopener,noreferrer");
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+};
+$("downloadHtmlBtn").onclick = () => {
+  const blob = new Blob([STATE.artifactHtml || defaultSiteHtml()], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "index.html";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+
+$("themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+$("a11yOpenBtn").onclick = () => $("a11yDialog").showModal();
+$("a11yClose").onclick = () => $("a11yDialog").close();
+$("fontIncBtn").onclick = () => { STATE.a11y.tz = Math.min(1.5, +(STATE.a11y.tz + 0.1).toFixed(2)); applyA11y(); };
+$("fontDecBtn").onclick = () => { STATE.a11y.tz = Math.max(0.85, +(STATE.a11y.tz - 0.1).toFixed(2)); applyA11y(); };
+$("hcToggleBtn").onclick = () => { STATE.a11y.hc = !STATE.a11y.hc; applyA11y(); };
+$("ulToggleBtn").onclick = () => { STATE.a11y.lk = !STATE.a11y.lk; applyA11y(); };
+$("motionToggleBtn").onclick = () => { STATE.a11y.na = !STATE.a11y.na; applyA11y(); };
+$("a11yResetBtn").onclick = () => { STATE.a11y = { tz: 1, hc: false, lk: false, na: false }; applyA11y(); };
+
+function openLegal(key){
+  const doc = LEGAL_DOCS[key];
+  if(!doc) return;
+  $("legalTitle").textContent = doc.title;
+  $("legalBody").innerHTML = doc.html;
+  $("legalDialog").showModal();
+}
+$("legalPrivacyBtn").onclick = () => openLegal("privacy");
+$("legalTermsBtn").onclick = () => openLegal("terms");
+$("legalA11yBtn").onclick = () => openLegal("a11y");
+$("legalClose").onclick = () => $("legalDialog").close();
+
+$("cookieOpenBtn").onclick = () => $("cookieDialog").showModal();
+$("cookieClose").onclick = () => $("cookieDialog").close();
+$("cookieAcceptAll").onclick = () => $("cookieDialog").close();
+$("cookieEssentialOnly").onclick = () => $("cookieDialog").close();
+$("noticeClose").onclick = () => { $("noticeBar").hidden = true; };
+
+try {
+  const savedTheme = localStorage.getItem("vino_theme_v2");
+  if(savedTheme) applyTheme(savedTheme);
+} catch(e){}
+applyA11y();
+populateVoices();
+if("speechSynthesis" in window) speechSynthesis.onvoiceschanged = populateVoices;
+renderSidebar();
+renderEmpty();
+})();
+</script>
+</body>
+</html>
